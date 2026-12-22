@@ -1,0 +1,74 @@
+[
+ {
+  "id": "dost",
+  "kind": "scholarship",
+  "name": "DOST-SEI Undergraduate Scholarship",
+  "org": "DOST",
+  "opens": "2026-08-17",
+  "closes": "2026-09-17",
+  "exam": "2026-11-14",
+  "levels": [
+   "g12",
+   "shsgrad"
+  ],
+  "stem": true,
+  "note": "2027 cycle. Exam on Nov 14–15, 2026; results tentatively March 2027.",
+  "url": "https://ugs.science-scholarships.ph/",
+  "requirements": [
+   "Application forms",
+   "Passport-size photo",
+   "Declaration signed by you and your parent or guardian",
+   "No college units earned yet"
+  ]
+ },
+ {
+  "id": "upcat",
+  "kind": "exam",
+  "name": "UPCAT",
+  "org": "University of the Philippines",
+  "opens": "2026-03-03",
+  "closes": "2026-03-30",
+  "exam": "2026-08-01",
+  "levels": [
+   "g12"
+  ],
+  "stem": false,
+  "note": "For AY 2027–2028. Exam was Aug 1–2, 2026. The next cycle is not announced here yet.",
+  "url": "https://upcat2027online.up.edu.ph/",
+  "requirements": []
+ },
+ {
+  "id": "acet",
+  "kind": "exam",
+  "name": "Ateneo College Entrance Test",
+  "org": "Ateneo de Manila",
+  "opens": null,
+  "closes": "2026-12-12",
+  "exam": null,
+  "levels": [
+   "g12",
+   "shsgrad"
+  ],
+  "stem": false,
+  "note": "For SY 2027–28. Sources disagree on test dates, so check the official calendar.",
+  "url": "https://cms-training.ateneo.edu/college/admissions/calendar",
+  "requirements": []
+ },
+ {
+  "id": "dcat",
+  "kind": "exam",
+  "name": "DLSU College Admission Test",
+  "org": "De La Salle University",
+  "opens": null,
+  "closes": null,
+  "exam": null,
+  "levels": [
+   "g12",
+   "shsgrad"
+  ],
+  "stem": false,
+  "note": "AY 2027–2028 applications announced as open. Check the page for deadlines.",
+  "url": "https://www.dlsu.edu.ph/admission/admissions-undergraduate-first-year-college-application/",
+  "requirements": []
+ }
+]

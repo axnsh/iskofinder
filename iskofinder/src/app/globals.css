@@ -1,0 +1,4 @@
+@import "tailwindcss";
+:root{color-scheme:light dark}
+body{background:#f5f8ff;color:#0c1b4d}
+@media(prefers-color-scheme:dark){body{background:#0c1b4d;color:#f5f8ff}option{background:#0c1b4d}}
