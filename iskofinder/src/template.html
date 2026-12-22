@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IskoFinder — Your Future Begins Here</title>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0F1E46',
+              light: '#11224D',
+              dark: '#0A1430',
+            },
+            royal: {
+              DEFAULT: '#1E63FF',
+              hover: '#1550D6',
+              soft: '#EFF4FF',
+            },
+            gold: {
+              DEFAULT: '#FFB800',
+              hover: '#E5A600',
+              soft: '#FFF8E1',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F1E46;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Smooth floating animation for hero elements */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes floatDelayed {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(6px); }
+    }
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+    .animate-float-delayed {
+      animation: floatDelayed 6s ease-in-out infinite;
+    }
+    /* Custom scrollbar for compare table */
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-2.5 group" onclick="switchView('listings')">
+        <div class="w-9 h-9 rounded-xl bg-navy text-white flex items-center justify-center shadow-sm group-hover:bg-royal transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/>
+          </svg>
+        </div>
+        <span class="font-display font-extrabold text-xl tracking-tight text-navy">IskoFinder</span>
+      </a>
+
+      <!-- Nav Links -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button id="nav-listings" onclick="switchView('listings')" class="px-4 py-2 rounded-lg text-sm font-semibold text-royal bg-royal-soft transition-colors">
+          Listings
+        </button>
+        <button id="nav-guides" onclick="switchView('guides')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy hover:bg-slate-100 transition-colors">
+          Guides
+        </button>
+        <button id="nav-saved" onclick="toggleSavedNav()" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy hover:bg-slate-100 transition-colors flex items-center gap-2">
+          <span>Saved</span>
+          <span id="nav-saved-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700 transition-colors">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Action: Compare Button + Mobile Menu -->
+      <div class="flex items-center gap-2.5">
+        <button id="header-compare-btn" onclick="openCompareModal()" class="hidden items-center gap-2 px-4 py-2 rounded-xl bg-navy text-white text-sm font-semibold shadow-sm hover:bg-royal transition-colors">
+          <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="18" rx="1"/>
+            <rect x="14" y="3" width="7" height="18" rx="1"/>
+          </svg>
+          <span>Compare (<span id="header-compare-count">0</span>)</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-6 py-3 space-y-1">
+      <button onclick="switchView('listings'); document.getElementById('mobile-menu').classList.add('hidden')" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-slate-100">Listings</button>
+      <button onclick="switchView('guides'); document.getElementById('mobile-menu').classList.add('hidden')" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Guides</button>
+      <button onclick="toggleSavedNav(); document.getElementById('mobile-menu').classList.add('hidden')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">
+        <span>Saved Opportunities</span>
+        <span id="mobile-saved-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-gold-soft text-navy">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="top" class="flex-1">
+
+    <!-- LISTINGS VIEW -->
+    <div id="view-listings">
+
+      <!-- Hero Section (Wide 2-column balanced layout) -->
+      <section class="relative bg-white border-b border-slate-200/70 overflow-hidden">
+        <!-- Subtle background dot pattern -->
+        <div class="absolute inset-0 opacity-[0.35] pointer-events-none" style="background-image: radial-gradient(#CBD5E1 1px, transparent 1px); background-size: 28px 28px;"></div>
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-royal/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-6 lg:px-8 pt-12 pb-20 lg:pt-16 lg:pb-24">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+            <!-- Hero Left Column -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-royal-soft border border-royal/15 text-royal text-xs font-bold uppercase tracking-wider">
+                <span class="w-2 h-2 rounded-full bg-royal animate-pulse"></span>
+                2027 Intake Now Open
+              </div>
+
+              <div>
+                <h1 class="font-display text-5xl sm:text-6xl font-extrabold text-navy tracking-tight leading-[1.05]">
+                  IskoFinder
+                </h1>
+                <p class="mt-2 font-display text-2xl sm:text-3xl font-bold text-royal">
+                  Your future begins here
+                </p>
+              </div>
+
+              <p class="text-base sm:text-lg text-slate-600 max-w-xl leading-relaxed">
+                Find scholarship and college entrance exam dates across the Philippines, save your favorites, and get your requirements ready ahead of deadlines.
+              </p>
+
+              <!-- CTA Buttons -->
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="#search-section" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-gold hover:bg-gold-hover text-navy font-bold text-sm sm:text-base shadow-sm hover:shadow transition-all">
+                  <span>Find opportunities</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </a>
+                <button onclick="switchView('guides')" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white hover:bg-slate-50 text-navy font-semibold text-sm sm:text-base border border-slate-300 shadow-sm transition-all">
+                  <span>Explore guides</span>
+                </button>
+              </div>
+
+              <!-- Quick Stat Pills -->
+              <div class="flex flex-wrap items-center gap-3 pt-3">
+                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700">
+                  <svg class="w-4 h-4 text-royal" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  __COUNT__ Listings
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700">
+                  <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  2027 Intake Calendar
+                </div>
+                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700">
+                  <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                  Free &amp; Updated
+                </div>
+              </div>
+            </div>
+
+            <!-- Hero Right Column: Modern Geometric Circular Illustration -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end">
+              <div class="relative w-72 h-72 sm:w-88 sm:h-88 md:w-96 md:h-96 flex items-center justify-center">
+                <!-- Soft Outer Ring -->
+                <div class="absolute inset-0 rounded-full bg-royal-soft border-8 border-blue-100/80"></div>
+                <!-- Main Deep Navy Circle -->
+                <div class="relative w-[82%] h-[82%] rounded-full bg-gradient-to-br from-navy-light to-navy shadow-2xl flex items-center justify-center">
+                  <!-- Inner subtle ring -->
+                  <div class="absolute inset-5 rounded-full border border-white/10"></div>
+
+                  <!-- Centerpiece Graduation Cap SVG -->
+                  <div class="animate-float relative z-10 drop-shadow-2xl">
+                    <svg class="w-36 h-36 sm:w-44 sm:h-44" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs>
+                        <linearGradient id="capTop" x1="25" y1="70" x2="175" y2="120" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#4A5568"/>
+                          <stop offset="50%" stop-color="#2D3748"/>
+                          <stop offset="100%" stop-color="#1A202C"/>
+                        </linearGradient>
+                        <linearGradient id="capBase" x1="60" y1="110" x2="140" y2="145" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#3B4252"/>
+                          <stop offset="100%" stop-color="#1E2430"/>
+                        </linearGradient>
+                        <linearGradient id="tasselGrad" x1="125" y1="100" x2="135" y2="155" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stop-color="#FFD54F"/>
+                          <stop offset="100%" stop-color="#FF9800"/>
+                        </linearGradient>
+                      </defs>
+                      <!-- Cap Base -->
+                      <path d="M58 106V132C58 144 76.8 152 100 152C123.2 152 142 144 142 132V106L100 124L58 106Z" fill="url(#capBase)"/>
+                      <!-- Cap Top Diamond -->
+                      <path d="M100 62L172 95L100 128L28 95L100 62Z" fill="url(#capTop)" stroke="#64748B" stroke-opacity="0.3" stroke-width="1.5"/>
+                      <!-- Subtle Highlight -->
+                      <path d="M100 68L160 95L100 122L40 95L100 68Z" fill="#FFFFFF" fill-opacity="0.06"/>
+                      <!-- Center Button -->
+                      <ellipse cx="100" cy="95" rx="7" ry="4" fill="#FFB800"/>
+                      <!-- Tassel Cord -->
+                      <path d="M100 95L133 108V134" stroke="url(#tasselGrad)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                      <!-- Tassel Head -->
+                      <circle cx="133" cy="136" r="5" fill="#FFB800"/>
+                      <path d="M128 140H138L140 154H126L128 140Z" fill="url(#tasselGrad)"/>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Diagonal Golden Yellow Capsule Accent (Top Right) -->
+                <div class="absolute top-6 right-2 sm:top-8 sm:right-4 w-24 h-10 sm:w-28 sm:h-11 rounded-full bg-gradient-to-r from-gold to-amber-400 shadow-lg -rotate-45 transform"></div>
+
+                <!-- Diagonal Vibrant Blue Capsule Accent (Bottom Left) -->
+                <div class="absolute bottom-7 left-1 sm:bottom-9 sm:left-3 w-20 h-9 sm:w-24 sm:h-10 rounded-full bg-gradient-to-r from-royal to-sky-400 shadow-lg -rotate-45 transform"></div>
+
+                <!-- Floating Mini Badge: Opens Soon -->
+                <div class="animate-float-delayed absolute -left-2 sm:-left-6 top-16 bg-white/95 backdrop-blur px-3.5 py-2 rounded-2xl shadow-lg border border-slate-200/80 flex items-center gap-2.5 z-20">
+                  <div class="w-8 h-8 rounded-xl bg-gold-soft text-amber-600 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  </div>
+                  <div class="leading-tight">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Next Opening</div>
+                    <div class="text-xs font-extrabold text-navy tabular-nums">__NEXT__</div>
+                  </div>
+                </div>
+
+                <!-- Floating Mini Badge: Region -->
+                <div class="animate-float absolute -right-2 sm:-right-4 bottom-16 bg-white/95 backdrop-blur px-3.5 py-2 rounded-2xl shadow-lg border border-slate-200/80 flex items-center gap-2.5 z-20">
+                  <div class="w-8 h-8 rounded-xl bg-royal-soft text-royal flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  </div>
+                  <div class="leading-tight">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Coverage</div>
+                    <div class="text-xs font-extrabold text-navy">Davao &amp; Nationwide</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Spacious Search & Filter Toolbar -->
+      <section id="search-section" class="max-w-7xl mx-auto px-6 lg:px-8 -mt-9 relative z-30">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-lg shadow-slate-200/50 p-4 sm:p-5">
+          <!-- Top Cohesive Horizontal Row -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-3">
+            <!-- Search Input (Takes wider share) -->
+            <div class="lg:col-span-4 relative">
+              <input
+                id="filter-search"
+                type="text"
+                placeholder="Search name, school, or keyword..."
+                oninput="applyFilters()"
+                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-navy placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal transition-all"
+              />
+            </div>
+
+            <!-- Type Filter -->
+            <div class="lg:col-span-2">
+              <select id="filter-type" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal transition-all cursor-pointer">
+                <option value="all">Scholarships &amp; exams</option>
+                <option value="Entrance Exam">Entrance Exam</option>
+                <option value="Scholarship">Scholarship</option>
+              </select>
+            </div>
+
+            <!-- Year Level Filter -->
+            <div class="lg:col-span-2">
+              <select id="filter-year" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal transition-all cursor-pointer">
+                <option value="all">Any year level</option>
+                <option value="Incoming Freshman">Incoming Freshman</option>
+                <option value="Undergraduate">Undergraduate</option>
+              </select>
+            </div>
+
+            <!-- Course Filter -->
+            <div class="lg:col-span-2">
+              <select id="filter-course" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal transition-all cursor-pointer">
+                <option value="all">Any course</option>
+                <option value="STEM / CS / Engineering">STEM / CS / Engineering</option>
+                <option value="Health Sciences">Health Sciences</option>
+                <option value="Education / Humanities">Education / Humanities</option>
+                <option value="All Courses">All Courses</option>
+              </select>
+            </div>
+
+            <!-- Region Filter -->
+            <div class="lg:col-span-2">
+              <select id="filter-region" onchange="applyFilters()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-royal/20 focus:border-royal transition-all cursor-pointer">
+                <option value="all">All regions</option>
+                <option value="Davao Region">Davao Region</option>
+                <option value="Nationwide">Nationwide</option>
+                <option value="NCR">NCR</option>
+                <option value="Mindanao">Mindanao</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Slim Bottom Row: Quick Pills + Saved Toggle + Count + Sort -->
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <!-- Quick Filter Chips -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button data-chip="all" onclick="setQuickChip('all')" class="quick-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-navy text-white transition-all">
+                All
+              </button>
+              <button data-chip="opening-soon" onclick="setQuickChip('opening-soon')" class="quick-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                Opening Soon
+              </button>
+              <button data-chip="deadlines-jan" onclick="setQuickChip('deadlines-jan')" class="quick-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                Deadlines in Jan
+              </button>
+              <button data-chip="Scholarship" onclick="setQuickChip('Scholarship')" class="quick-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                Scholarships
+              </button>
+              <button data-chip="Entrance Exam" onclick="setQuickChip('Entrance Exam')" class="quick-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                Entrance Exams
+              </button>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-4">
+              <!-- Show Saved Only Toggle Switch -->
+              <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                <input id="filter-saved" type="checkbox" onchange="applyFilters()" class="sr-only peer" />
+                <div class="relative w-10 h-5.5 bg-slate-200 rounded-full peer peer-checked:bg-gold transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4.5 after:w-4.5 after:shadow-sm after:transition-all peer-checked:after:translate-x-4.5"></div>
+                <span class="text-xs font-semibold text-slate-700">Show saved only</span>
+              </label>
+
+              <div class="h-4 w-px bg-slate-200 hidden sm:block"></div>
+
+              <!-- Result Count -->
+              <span id="results-count" class="text-xs font-semibold text-slate-500">Showing 6 opportunities</span>
+
+              <!-- Sort Dropdown -->
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-slate-400">Sort:</span>
+                <select id="filter-sort" onchange="applyFilters()" class="text-xs font-bold text-navy bg-transparent border-none focus:outline-none cursor-pointer pr-1">
+                  <option value="opens-asc">Opens soonest</option>
+                  <option value="deadline-asc">Deadline soonest</option>
+                  <option value="name-asc">Name A–Z</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Listings Grid Section -->
+      <section class="max-w-7xl mx-auto px-6 lg:px-8 py-10">
+        <!-- Cards Container -->
+        <div id="listings-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-16 text-center bg-white rounded-2xl border border-slate-200 mt-4">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <h3 class="font-display text-lg font-bold text-navy">No matching opportunities found</h3>
+          <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Try adjusting your search keywords or clearing one of your active filters.</p>
+          <button onclick="resetFilters()" class="mt-5 px-5 py-2.5 rounded-xl bg-royal text-white text-sm font-semibold hover:bg-royal-hover transition-colors">
+            Reset all filters
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- GUIDES VIEW -->
+    <div id="view-guides" class="hidden">
+      <section class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 py-12 lg:py-16">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center px-3 py-1 rounded-full bg-gold-soft text-navy text-xs font-bold uppercase tracking-wider mb-3">
+              Application Prep
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-navy tracking-tight">
+              Requirements &amp; Application Guides
+            </h2>
+            <p class="mt-3 text-slate-600 text-base leading-relaxed">
+              Prepare your documents early so you never miss a scholarship or university admission deadline. Here are the most common requirements asked across Philippine schools.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="max-w-7xl mx-auto px-6 lg:px-8 py-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Guide 1 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 hover:border-royal/40 hover:shadow-md transition-all flex flex-col">
+            <div class="w-11 h-11 rounded-xl bg-royal-soft text-royal flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-navy">PSA Birth Certificate</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Request an original Security Paper (SECPA) copy from PSA Serbilis or any local outlet. Most portals ask for a clear PDF scan under 2MB.
+            </p>
+            <div class="mt-auto pt-4 text-xs font-bold text-royal">Processing: 3–5 business days</div>
+          </div>
+
+          <!-- Guide 2 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 hover:border-royal/40 hover:shadow-md transition-all flex flex-col">
+            <div class="w-11 h-11 rounded-xl bg-gold-soft text-amber-700 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-navy">Form 137 / Form 138</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Your Grade 11 and Grade 12 report cards (SF9) or permanent record (SF10) certified true copy by your Senior High School registrar.
+            </p>
+            <div class="mt-auto pt-4 text-xs font-bold text-amber-700">Tip: Ask registrar 2 weeks early</div>
+          </div>
+
+          <!-- Guide 3 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 hover:border-royal/40 hover:shadow-md transition-all flex flex-col">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-navy">Income Tax Return (ITR)</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Required for DOST-SEI and CHED Merit scholarships. If parents are tax-exempt, secure a BIR Certificate of Tax Exemption or Barangay Indigency.
+            </p>
+            <div class="mt-auto pt-4 text-xs font-bold text-emerald-600">Latest year: 2025 or 2026</div>
+          </div>
+
+          <!-- Guide 4 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 hover:border-royal/40 hover:shadow-md transition-all flex flex-col">
+            <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-navy">Recommendation Letters</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+              Certificate of Good Moral Character from your guidance counselor and recommendation forms signed by your SHS adviser or principal.
+            </p>
+            <div class="mt-auto pt-4 text-xs font-bold text-indigo-600">Keep 3–5 sealed copies</div>
+          </div>
+        </div>
+
+        <div class="mt-8 bg-navy rounded-2xl p-8 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <h3 class="font-display text-2xl font-bold">Ready to start applying?</h3>
+            <p class="text-slate-300 text-sm mt-1">Browse upcoming 2027 entrance exams and scholarships and track your checklist.</p>
+          </div>
+          <button onclick="switchView('listings')" class="px-6 py-3 rounded-full bg-gold hover:bg-gold-hover text-navy font-bold text-sm transition-colors whitespace-nowrap">
+            Back to Listings
+          </button>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- Floating Bottom Compare Bar (Visible when >= 1 item selected) -->
+  <div id="compare-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-navy text-white rounded-2xl shadow-2xl border border-white/10 px-5 py-3.5 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-white/10 text-gold flex items-center justify-center shrink-0">
+        <span id="bar-compare-count" class="font-display font-extrabold text-sm">0</span>
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold truncate">Ready to compare</div>
+        <div id="bar-compare-names" class="text-xs text-slate-300 truncate">Select at least 2 programs</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="clearCompare()" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-colors">Clear</button>
+      <button id="bar-compare-action" onclick="openCompareModal()" class="px-4 py-2 rounded-xl bg-gold hover:bg-gold-hover text-navy text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+        Compare Side-by-Side
+      </button>
+    </div>
+  </div>
+
+  <!-- Details Modal -->
+  <div id="details-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-start justify-between gap-4">
+        <div>
+          <div id="modal-badges" class="flex flex-wrap items-center gap-2 mb-2"></div>
+          <h3 id="modal-title" class="font-display text-2xl font-extrabold text-navy"></h3>
+          <p id="modal-school" class="text-sm font-medium text-slate-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeDetailsModal()" class="p-2 rounded-xl text-slate-400 hover:text-navy hover:bg-slate-100 transition-colors" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <!-- Modal Body -->
+      <div class="px-6 py-5 overflow-y-auto custom-scrollbar space-y-6">
+        <!-- Key Dates Box -->
+        <div class="grid grid-cols-3 gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Opens</div>
+            <div id="modal-opens" class="text-sm font-bold text-navy mt-1 tabular-nums"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Deadline</div>
+            <div id="modal-deadline" class="text-sm font-bold text-navy mt-1 tabular-nums"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Exam Starts</div>
+            <div id="modal-exam" class="text-sm font-bold text-navy mt-1 tabular-nums"></div>
+          </div>
+        </div>
+
+        <!-- Eligibility & Details -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Eligibility &amp; Notes</h4>
+          <p id="modal-eligibility" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Interactive Requirements Checklist -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Requirements Checklist</h4>
+            <span id="modal-checklist-progress" class="text-xs font-bold text-royal">0 / 0 ready</span>
+          </div>
+          <div id="modal-checklist" class="space-y-2"></div>
+        </div>
+      </div>
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <button id="modal-save-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-navy hover:bg-slate-100 transition-colors">
+          Save Opportunity
+        </button>
+        <div class="flex items-center gap-2.5">
+          <button onclick="closeDetailsModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-200/70 transition-colors">Close</button>
+          <a id="modal-more" href="#" class="text-sm font-semibold text-royal underline">Reminders &amp; report</a>
+          <a id="modal-official-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-royal hover:bg-royal-hover text-white text-sm font-bold transition-colors">
+            <span>Official Page</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compare Modal -->
+  <div id="compare-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-2xl font-extrabold text-navy">Compare Opportunities</h3>
+          <p class="text-sm text-slate-500">Side-by-side overview of your selected scholarships and entrance exams.</p>
+        </div>
+        <button onclick="closeCompareModal()" class="p-2 rounded-xl text-slate-400 hover:text-navy hover:bg-slate-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="compare-table-container" class="p-6 overflow-auto custom-scrollbar">
+        <!-- Populated by JS -->
+      </div>
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center">
+        <button onclick="clearCompare(); closeCompareModal();" class="text-sm font-semibold text-rose-600 hover:text-rose-700">Clear all</button>
+        <button onclick="closeCompareModal()" class="px-5 py-2.5 rounded-xl bg-navy text-white text-sm font-bold hover:bg-royal transition-colors">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-extrabold text-navy">IskoFinder</span>
+        <span class="text-slate-300">|</span>
+        <span class="text-xs text-slate-500">Helping Filipino students plan their 2027 intake.</span>
+      </div>
+      <div class="text-xs text-slate-400">
+        Always verify final deadlines on the official school or agency portal.
+      </div>
+    </div>
+  </footer>
+
+  <!-- App Logic -->
+  <script>
+    const opportunities = __DATA__;
+
+    // State
+    const savedIds = new Set((() => { try { return JSON.parse(localStorage.getItem('isko-saved')) || []; } catch { return []; } })());
+    let compareIds = new Set();
+    let checklistState = {};
+    let activeChip = 'all';
+    let currentModalId = null;
+
+    // Helpers
+    function updateCounters() {
+      try { localStorage.setItem('isko-saved', JSON.stringify([...savedIds])); } catch {}
+      const savedCount = savedIds.size;
+      const badge = document.getElementById('nav-saved-badge');
+      const mobileBadge = document.getElementById('mobile-saved-badge');
+      badge.textContent = savedCount;
+      mobileBadge.textContent = savedCount;
+      if (savedCount > 0) {
+        badge.className = 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-gold text-navy transition-colors';
+      } else {
+        badge.className = 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700 transition-colors';
+      }
+
+      const compareCount = compareIds.size;
+      const headerCompareBtn = document.getElementById('header-compare-btn');
+      const headerCompareCount = document.getElementById('header-compare-count');
+      const compareBar = document.getElementById('compare-bar');
+      const barCount = document.getElementById('bar-compare-count');
+      const barNames = document.getElementById('bar-compare-names');
+      const barAction = document.getElementById('bar-compare-action');
+
+      headerCompareCount.textContent = compareCount;
+      barCount.textContent = compareCount;
+
+      if (compareCount > 0) {
+        headerCompareBtn.classList.remove('hidden');
+        headerCompareBtn.classList.add('inline-flex');
+        compareBar.classList.remove('hidden');
+        const names = [...compareIds].map(id => opportunities.find(o => o.id === id)?.title.split('(')[0].trim()).filter(Boolean);
+        barNames.textContent = compareCount === 1 ? `${names[0]} — pick 1 more` : names.join(', ');
+        barAction.disabled = compareCount < 2;
+      } else {
+        headerCompareBtn.classList.add('hidden');
+        headerCompareBtn.classList.remove('inline-flex');
+        compareBar.classList.add('hidden');
+      }
+    }
+
+    function toggleSave(id) {
+      if (savedIds.has(id)) {
+        savedIds.delete(id);
+      } else {
+        savedIds.add(id);
+      }
+      updateCounters();
+      applyFilters();
+      if (currentModalId === id) {
+        updateModalSaveBtn(id);
+      }
+    }
+
+    function toggleCompare(id) {
+      if (compareIds.has(id)) {
+        compareIds.delete(id);
+      } else {
+        compareIds.add(id);
+      }
+      updateCounters();
+      applyFilters();
+    }
+
+    function clearCompare() {
+      compareIds.clear();
+      updateCounters();
+      applyFilters();
+    }
+
+    function switchView(view) {
+      const listingsView = document.getElementById('view-listings');
+      const guidesView = document.getElementById('view-guides');
+      const navListings = document.getElementById('nav-listings');
+      const navGuides = document.getElementById('nav-guides');
+
+      if (view === 'guides') {
+        listingsView.classList.add('hidden');
+        guidesView.classList.remove('hidden');
+        navGuides.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-royal bg-royal-soft transition-colors';
+        navListings.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy hover:bg-slate-100 transition-colors';
+      } else {
+        guidesView.classList.add('hidden');
+        listingsView.classList.remove('hidden');
+        navListings.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-royal bg-royal-soft transition-colors';
+        navGuides.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy hover:bg-slate-100 transition-colors';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSavedNav() {
+      switchView('listings');
+      const cb = document.getElementById('filter-saved');
+      cb.checked = true;
+      applyFilters();
+      document.getElementById('search-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function setQuickChip(chip) {
+      activeChip = chip;
+      document.querySelectorAll('.quick-chip').forEach(btn => {
+        if (btn.dataset.chip === chip) {
+          btn.className = 'quick-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-navy text-white transition-all';
+        } else {
+          btn.className = 'quick-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+        }
+      });
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-search').value = '';
+      document.getElementById('filter-type').value = 'all';
+      document.getElementById('filter-year').value = 'all';
+      document.getElementById('filter-course').value = 'all';
+      document.getElementById('filter-region').value = 'all';
+      document.getElementById('filter-saved').checked = false;
+      document.getElementById('filter-sort').value = 'opens-asc';
+      setQuickChip('all');
+    }
+
+    function applyFilters() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const type = document.getElementById('filter-type').value;
+      const year = document.getElementById('filter-year').value;
+      const course = document.getElementById('filter-course').value;
+      const region = document.getElementById('filter-region').value;
+      const savedOnly = document.getElementById('filter-saved').checked;
+      const sort = document.getElementById('filter-sort').value;
+
+      let filtered = opportunities.filter(item => {
+        if (search) {
+          const hay = `${item.title} ${item.school} ${item.note} ${item.region} ${item.type}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        if (type !== 'all' && item.type !== type) return false;
+        if (year !== 'all' && item.yearLevel !== year) return false;
+        if (course !== 'all' && item.course !== course && item.course !== 'All Courses') return false;
+        if (region !== 'all' && item.region !== region) return false;
+        if (savedOnly && !savedIds.has(item.id)) return false;
+
+        if (activeChip === 'opening-soon' && item.status !== 'Opening Soon') return false;
+        if (activeChip === 'deadlines-jan' && !item.deadline.includes('Jan')) return false;
+        if (activeChip === 'Scholarship' && item.type !== 'Scholarship') return false;
+        if (activeChip === 'Entrance Exam' && item.type !== 'Entrance Exam') return false;
+
+        return true;
+      });
+
+      if (sort === 'opens-asc') {
+        filtered.sort((a, b) => a.opensDate.localeCompare(b.opensDate));
+      } else if (sort === 'deadline-asc') {
+        filtered.sort((a, b) => a.deadlineDate.localeCompare(b.deadlineDate));
+      } else if (sort === 'name-asc') {
+        filtered.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      renderCards(filtered);
+    }
+
+    function renderCards(items) {
+      const grid = document.getElementById('listings-grid');
+      const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+
+      countEl.textContent = `Showing ${items.length} ${items.length === 1 ? 'opportunity' : 'opportunities'}`;
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = items.map(item => {
+        const isSaved = savedIds.has(item.id);
+        const isCompared = compareIds.has(item.id);
+        const isOpeningSoon = item.status === 'Opening Soon';
+        const statusBadge = isOpeningSoon
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Opens ${item.opens}</span>`
+          : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-royal-soft text-royal border border-royal/15">${item.status}</span>`;
+
+        const typeBadge = item.type === 'Scholarship'
+          ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-gold-soft text-amber-800 border border-amber-200/80">Scholarship</span>`
+          : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Entrance Exam</span>`;
+
+        return `
+          <article class="bg-white rounded-2xl border ${isCompared ? 'border-royal ring-2 ring-royal/15' : 'border-slate-200'} p-6 shadow-sm hover:shadow-md hover:border-royal/40 transition-all flex flex-col h-full">
+            <!-- Top Badges -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              ${statusBadge}
+              ${typeBadge}
+            </div>
+
+            <!-- Title & School -->
+            <h3 class="font-display font-bold text-lg text-navy leading-snug">
+              ${item.title}
+            </h3>
+            <p class="text-sm text-slate-500 font-medium mt-1">
+              ${item.school}
+            </p>
+
+            <!-- Structured 3-Column Dates Box -->
+            <div class="mt-4 grid grid-cols-3 gap-2 bg-slate-50/90 border border-slate-200/70 rounded-xl p-3">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Opens</div>
+                <div class="text-xs font-bold text-navy mt-0.5 tabular-nums">${item.opens.replace(', 2027', '')}</div>
+              </div>
+              <div class="border-l border-slate-200/80 pl-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Deadline</div>
+                <div class="text-xs font-bold text-navy mt-0.5 tabular-nums">${item.deadline.replace(', 2027', '')}</div>
+              </div>
+              <div class="border-l border-slate-200/80 pl-2">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exam</div>
+                <div class="text-xs font-bold text-navy mt-0.5 tabular-nums">${item.exam.replace(', 2027', '')}</div>
+              </div>
+            </div>
+
+            <!-- Note & Region -->
+            <p class="mt-3.5 text-sm text-slate-600 leading-relaxed">
+              ${item.note}
+            </p>
+
+            <!-- Pinned Bottom Action Bar -->
+            <div class="mt-auto pt-4 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <button onclick="toggleSave('${item.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors ${isSaved ? 'bg-gold border-gold text-navy shadow-sm' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">
+                  <svg class="w-3.5 h-3.5" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                  <span>${isSaved ? 'Saved' : 'Save'}</span>
+                </button>
+
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-navy cursor-pointer select-none px-1">
+                  <input type="checkbox" ${isCompared ? 'checked' : ''} onchange="toggleCompare('${item.id}')" class="rounded border-slate-300 text-royal focus:ring-royal" />
+                  <span>Compare</span>
+                </label>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <button onclick="openDetailsModal('${item.id}')" class="text-xs font-bold text-royal hover:text-royal-hover hover:underline">
+                  Details
+                </button>
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer" title="Official page" class="text-slate-400 hover:text-navy transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Details Modal Logic
+    function openDetailsModal(id) {
+      const item = opportunities.find(o => o.id === id);
+      if (!item) return;
+      currentModalId = id;
+
+      document.getElementById('modal-badges').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-royal-soft text-royal">${item.type}</span>
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">${item.region}</span>
+      `;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-school').textContent = item.school;
+      document.getElementById('modal-opens').textContent = item.opens;
+      document.getElementById('modal-deadline').textContent = item.deadline;
+      document.getElementById('modal-exam').textContent = item.exam;
+      document.getElementById('modal-eligibility').textContent = item.eligibility;
+      document.getElementById('modal-official-link').href = item.url;
+      document.getElementById('modal-more').href = '/items/' + encodeURIComponent(item.id);
+
+      updateModalSaveBtn(id);
+      renderModalChecklist(item);
+
+      document.getElementById('details-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function updateModalSaveBtn(id) {
+      const btn = document.getElementById('modal-save-btn');
+      const isSaved = savedIds.has(id);
+      btn.onclick = () => toggleSave(id);
+      if (isSaved) {
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold text-navy text-sm font-bold hover:bg-gold-hover transition-colors';
+        btn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg><span>Saved</span>`;
+      } else {
+        btn.className = 'inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-navy hover:bg-slate-100 transition-colors';
+        btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg><span>Save Opportunity</span>`;
+      }
+    }
+
+    function renderModalChecklist(item) {
+      if (!checklistState[item.id]) {
+        checklistState[item.id] = item.requirements.map(() => false);
+      }
+      const states = checklistState[item.id];
+      const doneCount = states.filter(Boolean).length;
+      document.getElementById('modal-checklist-progress').textContent = `${doneCount} / ${item.requirements.length} ready`;
+
+      document.getElementById('modal-checklist').innerHTML = item.requirements.map((req, idx) => `
+        <label class="flex items-start gap-3 p-3 rounded-xl border ${states[idx] ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200 hover:bg-slate-50'} cursor-pointer transition-colors">
+          <input type="checkbox" ${states[idx] ? 'checked' : ''} onchange="toggleRequirement('${item.id}', ${idx})" class="mt-0.5 rounded border-slate-300 text-royal focus:ring-royal" />
+          <span class="text-sm ${states[idx] ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">${req}</span>
+        </label>
+      `).join('');
+    }
+
+    function toggleRequirement(itemId, idx) {
+      checklistState[itemId][idx] = !checklistState[itemId][idx];
+      const item = opportunities.find(o => o.id === itemId);
+      if (item) renderModalChecklist(item);
+    }
+
+    function closeDetailsModal() {
+      document.getElementById('details-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      currentModalId = null;
+    }
+
+    // Compare Modal Logic
+    function openCompareModal() {
+      const selected = [...compareIds].map(id => opportunities.find(o => o.id === id)).filter(Boolean);
+      if (selected.length < 2) return;
+
+      const container = document.getElementById('compare-table-container');
+      const headers = selected.map(s => `
+        <th class="p-4 text-left align-top min-w-[210px] border-b border-slate-200 bg-slate-50">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-royal mb-1">${s.type}</div>
+          <div class="font-display font-bold text-base text-navy leading-snug">${s.title}</div>
+          <div class="text-xs text-slate-500 font-medium mt-0.5">${s.school}</div>
+        </th>
+      `).join('');
+
+      const row = (label, fn) => `
+        <tr class="border-b border-slate-100">
+          <td class="p-4 text-xs font-bold uppercase tracking-wider text-slate-400 bg-slate-50/50 whitespace-nowrap">${label}</td>
+          ${selected.map(s => `<td class="p-4 text-sm text-slate-700 align-top">${fn(s)}</td>`).join('')}
+        </tr>
+      `;
+
+      container.innerHTML = `
+        <table class="w-full border-collapse">
+          <thead>
+            <tr>
+              <th class="p-4 bg-slate-50 border-b border-slate-200 w-36"></th>
+              ${headers}
+            </tr>
+          </thead>
+          <tbody>
+            ${row('Region', s => `<span class="font-semibold text-navy">${s.region}</span>`)}
+            ${row('Opens', s => `<span class="font-bold text-navy tabular-nums">${s.opens}</span>`)}
+            ${row('Deadline', s => `<span class="font-bold text-navy tabular-nums">${s.deadline}</span>`)}
+            ${row('Exam Starts', s => `<span class="font-bold text-navy tabular-nums">${s.exam}</span>`)}
+            ${row('Course Focus', s => s.course)}
+            ${row('Notes', s => s.note)}
+            ${row('Official Link', s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="text-royal font-bold hover:underline">Visit portal &rarr;</a>`)}
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById('compare-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compare-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeDetailsModal();
+        closeCompareModal();
+      }
+    });
+
+    // Initialize
+    updateCounters();
+    applyFilters();
+  </script>
+</body>
+</html>
