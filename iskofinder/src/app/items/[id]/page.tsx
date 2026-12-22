@@ -1,9 +1,9 @@
-import { notFound } from "next/navigation";
+﻿import { notFound } from "next/navigation";
 import Calendar from "@/components/Calendar";
 import Report from "@/components/Report";
 import { getItems } from "@/lib/items";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 type Props = { params: Promise<{ id: string }> };
 const find = async (p: Props["params"]) => { const { id } = await p; return (await getItems()).items.find((i) => i.id === id); };
 export async function generateMetadata({ params }: Props) {
@@ -32,3 +32,4 @@ export default async function Page({ params }: Props) {
     </article>
   );
 }
+

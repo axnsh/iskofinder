@@ -1,8 +1,8 @@
-import { readFileSync } from "fs";
+﻿import { readFileSync } from "fs";
 import path from "path";
 import { fmt, getItems } from "@/lib/items";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export async function GET() {
   const { items } = await getItems();
@@ -33,3 +33,4 @@ export async function GET() {
     .replace("__NEXT__", next ? fmt(next) : "See listings");
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
 }
+
