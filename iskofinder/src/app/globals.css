@@ -1,4 +1,10 @@
 @import "tailwindcss";
-:root{color-scheme:light dark}
-body{background:#f5f8ff;color:#0c1b4d}
-@media(prefers-color-scheme:dark){body{background:#0c1b4d;color:#f5f8ff}option{background:#0c1b4d}}
+:root { color-scheme: light; }
+body { background: #fff; color: #14254c; }
+@layer components {
+  .field { @apply rounded-lg border border-slate-300 bg-white px-3 py-2; }
+  .btn { @apply mt-4 inline-block rounded-full bg-amber-400 px-6 py-2 font-bold disabled:opacity-50; }
+  .card { @apply rounded-2xl border border-slate-200 p-5 shadow-sm; }
+  .link { @apply cursor-pointer text-blue-700 underline; }
+  .h2 { @apply mt-6 mb-2 text-xl font-bold; }
+}

@@ -1,19 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
 import seed from "@/data/seed.json";
-
-export type Item = {
-  id: string; kind: "scholarship" | "exam"; name: string; org: string;
-  opens: string | null; closes: string | null; exam: string | null;
-  levels: string[]; stem: boolean; note: string; url: string | null; requirements: string[];
-};
-
+import { db } from "./supabase";
+export type Item = { id: string; kind: string; name: string; org: string; region: string; benefits: string; opens: string | null; closes: string | null; exam: string | null; levels: string[]; stem: boolean; note: string; url: string | null; requirements: string[] };
 export async function getItems(): Promise<{ items: Item[]; live: boolean }> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (url && key) {
-    const { data, error } = await createClient(url, key).from("items").select("*");
+  if (db) {
+    const { data, error } = await db.from("items").select("*");
     if (!error && data?.length) return { items: data as Item[], live: true };
     console.error("Supabase unavailable, using bundled data", error?.message);
   }
   return { items: seed as Item[], live: false };
 }
+export const fmt = (d: string) => new Date(d + "T00:00:00Z").toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
