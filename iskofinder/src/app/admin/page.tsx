@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { db } from "@/lib/supabase";
 import type { Item } from "@/lib/items";
+import Suggestions from "@/components/Suggestions";
 
 const keys = ["id", "kind", "name", "org", "region", "opens", "closes", "exam", "levels", "stem", "note", "benefits", "url", "requirements"] as const;
 const lists = ["levels", "requirements"], dates = ["opens", "closes", "exam"];
@@ -67,6 +68,7 @@ export default function Admin() {
             </label>
           ))}
           <button className="btn" onClick={save}>Save</button>
+          <Suggestions onApplied={load} />
           <h2 className="h2">Reports</h2>
           {reports.length === 0 && <p>No reports yet.</p>}
           {reports.map((r) => <p key={r.id}><b>{r.item_id}</b>: {r.message}</p>)}
