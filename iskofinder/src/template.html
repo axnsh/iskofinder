@@ -104,6 +104,7 @@
         <button id="nav-listings" onclick="switchView('listings')" class="px-4 py-2 rounded-lg text-sm font-semibold text-royal bg-royal-soft transition-colors">
           Listings
         </button>
+        <a href="/review" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy hover:bg-slate-100">IskoTrainer</a>
         <button id="nav-guides" onclick="switchView('guides')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-navy hover:bg-slate-100 transition-colors">
           Guides
         </button>
@@ -134,7 +135,8 @@
 
     <!-- Mobile Dropdown Menu -->
     <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-6 py-3 space-y-1">
-      <button onclick="switchView('listings'); document.getElementById('mobile-menu').classList.add('hidden')" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-slate-100">Listings</button>
+      <a href="/review" class="block px-3 py-2 rounded-lg text-sm font-semibold text-navy">IskoTrainer</a>
+        <button onclick="switchView('listings'); document.getElementById('mobile-menu').classList.add('hidden')" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-navy hover:bg-slate-100">Listings</button>
       <button onclick="switchView('guides'); document.getElementById('mobile-menu').classList.add('hidden')" class="block w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">Guides</button>
       <button onclick="toggleSavedNav(); document.getElementById('mobile-menu').classList.add('hidden')" class="flex w-full items-center justify-between px-3 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100">
         <span>Saved Opportunities</span>
@@ -616,6 +618,7 @@
         Always verify final deadlines on the official school or agency portal.
       </div>
     </div>
+    <p class="text-center text-sm text-slate-500 pb-6">Made by Axl Nash Alcoba 2026</p>
   </footer>
 
   <!-- App Logic -->

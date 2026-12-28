@@ -1,0 +1,12 @@
+export const subjects = ["Math", "Science", "Language", "Reading"] as const;
+export type Subject = (typeof subjects)[number];
+export const cards: [Subject, string, string][] = [
+["Math","Quadratic formula","x = (−b ± √(b² − 4ac)) / 2a"],["Math","Slope","(y₂ − y₁) / (x₂ − x₁)"],["Math","Distance formula","√((x₂−x₁)² + (y₂−y₁)²)"],["Math","Area of a triangle","½ × base × height"],["Math","Circle area and circumference","πr² and 2πr"],["Math","SOH-CAH-TOA","sin = opp/hyp, cos = adj/hyp, tan = opp/adj"],["Math","log(ab)","log a + log b"],["Math","Arithmetic nth term","a₁ + (n − 1)d"],["Math","Combination nCr","n! / (r!(n−r)!)"],["Math","(a + b)²","a² + 2ab + b²"],["Math","Sum of interior angles of a polygon","(n − 2) × 180°"],["Math","Simple interest","I = P × r × t"],
+["Science","Newton’s third law","Every action has an equal, opposite reaction"],["Science","Kinetic energy","½mv²"],["Science","Ohm’s law","V = IR"],["Science","Mole","6.022 × 10²³ particles"],["Science","Photosynthesis","CO₂ + water + light → glucose + O₂"],["Science","Osmosis","Water moving across a selective membrane"],["Science","Isotopes","Same protons, different neutrons"],["Science","Density","mass ÷ volume"],["Science","Meiosis","Makes 4 genetically different gametes"],["Science","Boyle’s law","At constant temperature, P₁V₁ = P₂V₂"],
+["Language","Affect vs. effect","Affect is usually a verb; effect is usually a noun"],["Language","Dangling modifier","A modifier with no clear word to describe"],["Language","Ubiquitous","Found everywhere"],["Language","Meticulous","Very careful about details"],["Language","Nang vs. ng","‘Nang’ tells how or when; ‘ng’ marks possession or an object"],["Language","Pang-uri","Naglalarawan ng pangngalan o panghalip"],["Language","Simili","Paghahambing gamit ang ‘tulad’ o ‘parang’"],
+["Reading","Main idea","The point the whole passage supports"],["Reading","Inference","A conclusion drawn from clues, not stated"],["Reading","Tone","The writer’s attitude toward the topic"],["Reading","Context clues","Nearby words that reveal a meaning"]];
+export const reviewers = [
+["UPCAT coverage overview (FilipiKnow)", "https://filipiknow.net/upcat-coverage"],
+["Free reviewer and practice items (UPCATReview)", "https://www.upcatreview.com/?p=50"],
+["UPCAT language and reading guide (Super Tutor)", "https://supertutor.ph/resources/blog/entrance-exams/upcat-language-reading-review-guide/"],
+["UPCAT science guide (Super Tutor)", "https://supertutor.ph/resources/blog/entrance-exams/upcat-science-review-guide/"]];
