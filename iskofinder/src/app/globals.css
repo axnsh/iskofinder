@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap");
 @import "tailwindcss";
 :root { color-scheme: light; }
 body { background: #fff; color: #14254c; }
@@ -8,3 +9,4 @@ body { background: #fff; color: #14254c; }
   .link { @apply cursor-pointer text-blue-700 underline; }
   .h2 { @apply mt-6 mb-2 text-xl font-bold; }
 }
+@theme { --font-sans: "Inter", sans-serif; --font-display: "Plus Jakarta Sans", sans-serif; }

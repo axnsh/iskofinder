@@ -15,6 +15,7 @@ export default function Trainer() {
   const [user, setUser] = useState<User | null>(null);
   const [nick, setNick] = useState("");
   const [xp, setXp] = useState(0);
+  const [streak, setStreak] = useState(0);
   const [board, setBoard] = useState<{ nickname: string; xp: number }[]>([]);
   const [subject, setSubject] = useState<Subject>("Math");
   const [card, setCard] = useState(0), [flipped, setFlipped] = useState(false);
@@ -33,8 +34,14 @@ export default function Trainer() {
     setBoard((await db.rpc("leaderboard")).data ?? []);
     if (!u) return;
     setNick((await db.from("profiles").select("nickname").eq("id", u.id).maybeSingle()).data?.nickname ?? "");
-    const a = (await db.from("attempts").select("score")).data ?? [];
+    const a = (await db.from("attempts").select("score, created_at")).data ?? [];
     setXp(Math.round(a.reduce((s, r) => s + Math.max(0, Number(r.score)) * 10, 0)));
+    const day = (t: number) => new Date(t).toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+    const days = new Set(a.map((r) => day(Date.parse(r.created_at))));
+    let t = Date.now(), n = 0;
+    if (!days.has(day(t))) t -= 864e5;
+    while (days.has(day(t))) { n++; t -= 864e5; }
+    setStreak(n);
   }, []);
   useEffect(() => {
     if (!db) return;
@@ -123,46 +130,103 @@ export default function Trainer() {
     );
   }
 
-  if (!exam) return (
-    <div className={wrap}>
-      <h1 className="text-4xl font-black">IskoTrainer</h1>
-      <p className="mt-2 text-blue-600">Practice for your entrance exam</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <button className="card text-left" onClick={() => setExam(true)}><span className="text-xl font-bold">UPCAT</span><span className="block text-sm">Flashcards, quizzes and a 100-item mock →</span></button>
-        {["USEPAT", "DOST-SEI", "ACET"].map((x) => <div key={x} className="card opacity-50"><span className="text-xl font-bold">{x}</span><span className="block text-sm">Coming soon</span></div>)}
+  const signIn = () => db?.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/review` } });
+  const tile = "rounded-2xl border border-slate-200 bg-white p-5 shadow-sm";
+  const lift = `${tile} text-left transition hover:-translate-y-1 hover:shadow-lg`;
+  const h2 = "mb-3 mt-10 font-display text-2xl font-extrabold";
+  const deck = cards.filter((c) => c[0] === subject), current = deck[card % deck.length];
+  const icons: Record<Subject, string> = { Math: "📐", Science: "🔬", Language: "✍️", Reading: "📖" };
+
+  const rail = (
+    <aside className="space-y-4">
+      <div className="rounded-2xl bg-[#0F1E46] p-6 text-white shadow-lg">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#FFB800]">Your progress</p>
+        <div className="mt-3 grid grid-cols-2 gap-3 text-center">
+          <p className="rounded-xl bg-white/10 p-3 text-3xl font-black">⭐ {xp}<span className="block text-xs font-medium">XP</span></p>
+          <p className="rounded-xl bg-white/10 p-3 text-3xl font-black">🔥 {streak}<span className="block text-xs font-medium">day streak</span></p>
+        </div>
+        {user ? (
+          <div className="mt-4">
+            <input className="w-full rounded-lg bg-white px-3 py-2 text-sm text-[#0F1E46]" aria-label="Nickname" placeholder="Leaderboard nickname" maxLength={20} value={nick} onChange={(e) => setNick(e.target.value)} />
+            <div className="mt-2 flex justify-between text-sm underline"><button onClick={async () => { const { error } = await db!.from("profiles").upsert({ id: user.id, nickname: nick.trim() }); setMsg(error ? "Use 3 to 20 characters." : "Saved."); await refresh(user); }}>Save nickname</button><button onClick={async () => { await db!.auth.signOut(); setXp(0); setStreak(0); setNick(""); }}>Sign out</button></div>
+          </div>
+        ) : <button className="mt-4 w-full rounded-full bg-[#FFB800] px-4 py-3 font-bold text-[#0F1E46]" onClick={signIn}>Sign in with Google</button>}
+        <p className="mt-2 text-sm" role="status">{msg}</p>
       </div>
-    </div>
+      <div className={tile}>
+        <h2 className="font-display text-lg font-extrabold">🏆 Weekly leaderboard</h2>
+        {board.length === 0 ? <p className="mt-2 text-sm text-slate-500">No scores yet. Be the first!</p> : (
+          <ol className="mt-3 space-y-2">{board.map((r, i) => <li key={i} className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2 text-sm"><span className="w-6 text-center font-bold">{["🥇", "🥈", "🥉"][i] ?? i + 1}</span><span className="mr-auto font-semibold">{r.nickname}</span><span className="font-bold text-[#1E63FF]">{r.xp} XP</span></li>)}</ol>
+        )}
+      </div>
+    </aside>
   );
 
-  const deck = cards.filter((c) => c[0] === subject), current = deck[card % deck.length];
-  return (
-    <div className={wrap}>
-      <button className="link" onClick={() => setExam(false)}>← All exams</button>
-      <h1 className="text-3xl font-black">UPCAT</h1>
-      <p className="text-sm">Unofficial practice. Questions are original, not from the real exam.</p>
-      <h2 className="h2">Coverage and format</h2>
-      <p>Math, Science, Language Proficiency and Reading Comprehension, in English and Filipino.</p>
-      <table className="mt-2 w-full text-left text-sm"><tbody><tr><th>Subtest</th><th>Items</th><th>Time</th></tr>{rules.map((r) => <tr key={r[0]} className="border-t border-slate-200">{r.map((c) => <td key={c} className="py-1">{c}</td>)}</tr>)}</tbody></table>
-      <p className="mt-2 text-sm">Typical figures from test-taker accounts. UP does not publish them.</p>
-      <h2 className="h2">Scoring</h2>
-      <p>Commonly reported: right minus ¼ of wrong; blanks cost nothing. UP has not confirmed this here. Admission uses the University Predicted Grade, which also counts high school grades, so there is no official passing percentage.</p>
-      <div className="card mt-4">
-        {user ? <><p className="font-bold">⭐ {xp} XP</p><div className="mt-2 flex flex-wrap gap-2"><input className="field" aria-label="Nickname" placeholder="Nickname (not your real name)" maxLength={20} value={nick} onChange={(e) => setNick(e.target.value)} /><button className="link" onClick={async () => { const { error } = await db!.from("profiles").upsert({ id: user.id, nickname: nick.trim() }); setMsg(error ? "Use 3 to 20 characters." : "Saved."); await refresh(user); }}>Save</button><button className="link" onClick={() => db!.auth.signOut()}>Sign out</button></div></>
-          : <button className="btn !mt-0" onClick={() => db?.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/review` } })}>Sign in with Google to save progress</button>}
+  const hero = (
+    <header className="border-b border-slate-200 bg-gradient-to-br from-[#FFF8E1] via-white to-[#EFF4FF]">
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-6 py-14 md:grid-cols-[1.3fr_1fr]">
+        <div>
+          {exam && <button className="mb-4 block text-sm font-bold text-[#1E63FF]" onClick={() => setExam(false)}>← All exams</button>}
+          <p className="inline-block rounded-full border border-blue-200 bg-[#EFF4FF] px-4 py-1 text-xs font-bold uppercase tracking-wider text-[#1E63FF]">● {exam ? "Unofficial practice" : "Free entrance exam practice"}</p>
+          <h1 className="mt-5 font-display text-5xl font-extrabold tracking-tight md:text-6xl">{exam ? "UPCAT" : "IskoTrainer"}</h1>
+          <p className="mt-2 font-display text-2xl font-bold text-[#1E63FF] md:text-3xl">{exam ? "Train for the big day" : "Practice today, pass tomorrow"}</p>
+          <p className="mt-4 max-w-xl text-lg text-slate-600">Flip flashcards, take quick quizzes and face a timed mock exam. All questions are original, not from any real exam.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <button className="rounded-full bg-[#FFB800] px-7 py-3 font-bold" onClick={() => { if (exam) setIntro(true); else setExam(true); setTimeout(() => document.getElementById("start")?.scrollIntoView({ behavior: "smooth" }), 50); }}>{exam ? "Take the mock exam" : "Start training"} ↓</button>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-2 text-sm font-semibold">{[`🃏 ${cards.length} flashcards`, "⚡ Subject quizzes", "⏱ 100-item mock"].map((x) => <span key={x} className="rounded-xl border border-slate-200 bg-white px-4 py-2">{x}</span>)}</div>
+        </div>
+        <div aria-hidden className="relative mx-auto hidden size-72 place-items-center rounded-full bg-[#0F1E46] text-8xl ring-[16px] ring-blue-100 md:grid">
+          🧠
+          <span className="absolute -right-6 top-6 h-12 w-32 -rotate-45 rounded-full bg-[#FFB800]" />
+          <span className="absolute -left-4 bottom-8 h-10 w-28 -rotate-45 rounded-full bg-[#1E63FF]" />
+          <span className="absolute -left-10 top-10 rounded-2xl bg-white px-4 py-2 text-sm font-bold shadow-lg">🔥 Keep your streak</span>
+          <span className="absolute -right-10 bottom-10 rounded-2xl bg-white px-4 py-2 text-sm font-bold shadow-lg">🏆 Earn XP</span>
+        </div>
       </div>
-      <h2 className="h2">Flashcards</h2>
-      <div className="flex flex-wrap gap-2">{subjects.map((s) => <button key={s} className={chip(s === subject)} onClick={() => { setSubject(s); setCard(0); setFlipped(false); }}>{s}</button>)}</div>
-      <button className="card mt-3 min-h-40 w-full text-xl font-bold" onClick={() => setFlipped(!flipped)}>{flipped ? current[2] : current[1]}<span className="mt-3 block text-xs font-normal">{(card % deck.length) + 1}/{deck.length} · tap to flip</span></button>
-      <button className="btn" onClick={() => { setCard(card + 1); setFlipped(false); }}>Next card</button>
-      <h2 className="h2">Free reviewers</h2>
-      <ul className="list-disc pl-5">{reviewers.map(([name, url]) => <li key={url}><a className="link" href={url} target="_blank" rel="noreferrer">{name}</a></li>)}</ul>
-      <h2 className="h2">Practice and mock exam</h2>
-      <button className="btn mr-3" onClick={() => start("quiz")}>{subject} quiz</button>
-      <button className="btn" onClick={() => setIntro(true)}>100-item mock exam</button>
-      {intro && <div className="card mt-4" role="alert"><p className="font-bold">Before you start</p><p>100 items (25 per subject), 80 minutes. Right answers earn 1 point, wrong answers lose 0.25, blanks lose nothing. You need {PASS} points to pass (our practice goal, not UP’s).</p><button className="btn" onClick={() => start("mock")}>Start timer</button></div>}
-      <p role="status">{msg}</p>
-      <h2 className="h2">Weekly leaderboard</h2>
-      {board.length === 0 ? <p>No scores yet.</p> : <ol className="list-decimal pl-5">{board.map((r, i) => <li key={i}>{r.nickname}: {r.xp} XP</li>)}</ol>}
-    </div>
+    </header>
+  );
+
+  return (
+    <>
+      {hero}
+      <div id="start" className="mx-auto grid max-w-7xl scroll-mt-20 gap-8 px-6 py-10 lg:grid-cols-[1fr_320px]">
+        <main className="min-w-0">
+          {!exam ? (
+            <>
+              <h2 className="mb-3 font-display text-2xl font-extrabold">What shall we <span className="text-[#1E63FF]">study?</span></h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <button className={lift} onClick={() => { setExam(true); window.scrollTo(0, 0); }}><span className="text-4xl">🌻</span><span className="mt-3 block font-display text-2xl font-extrabold">UPCAT</span><span className="block text-sm text-slate-500">University of the Philippines</span><span className="mt-3 inline-block rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Ready to train →</span></button>
+                {[["🦅", "USEPAT", "University of Southeastern Philippines"], ["🔬", "DOST-SEI", "Science and technology scholarship"], ["💙", "ACET", "Ateneo de Manila University"]].map(([icon, name, school]) => <div key={name} className={`${tile} opacity-60`}><span className="text-4xl">{icon}</span><span className="mt-3 block font-display text-2xl font-extrabold">{name}</span><span className="block text-sm text-slate-500">{school}</span><span className="mt-3 inline-block rounded-full bg-slate-100 px-3 py-1 text-xs font-bold">Coming soon</span></div>)}
+              </div>
+              <h2 className={h2}>How it <span className="text-[#FFB800]">works</span></h2>
+              <div className="grid gap-4 sm:grid-cols-3">{[["🃏", "Learn", "Flip cards to lock in formulas and key ideas."], ["⚡", "Practice", "Quiz one subject and read the hints."], ["🎯", "Test", "Take the timed mock and aim to pass."]].map(([i, t, d]) => <div key={t} className={tile}><span className="text-3xl">{i}</span><p className="mt-2 font-display text-lg font-extrabold">{t}</p><p className="text-sm text-slate-500">{d}</p></div>)}</div>
+            </>
+          ) : (
+            <>
+              <h2 className="mb-3 font-display text-2xl font-extrabold">🎯 Practice and <span className="text-[#1E63FF]">mock exam</span></h2>
+              <div className="grid gap-3 sm:grid-cols-4">{subjects.map((s) => <button key={s} aria-pressed={s === subject} className={`${lift} !p-4 ${s === subject ? "!border-[#FFB800] !bg-[#FFF8E1]" : ""}`} onClick={() => { setSubject(s); setCard(0); setFlipped(false); }}><span className="text-3xl">{icons[s]}</span><span className="mt-1 block font-bold">{s}</span></button>)}</div>
+              <div className="mt-4 flex flex-wrap gap-3">
+                <button className="rounded-full border-2 border-[#0F1E46] px-6 py-3 font-bold" onClick={() => start("quiz")}>⚡ Start {subject} quiz</button>
+                <button className="rounded-full bg-[#FFB800] px-6 py-3 font-bold" onClick={() => setIntro(true)}>⏱ 100-item mock exam</button>
+              </div>
+              {intro && <div className="mt-4 rounded-2xl border-2 border-[#FFB800] bg-[#FFF8E1] p-5" role="alert"><p className="font-display text-xl font-extrabold">Before you start</p><p>100 items (25 per subject), 80 minutes. Right answers earn <b className="text-emerald-700">+1</b>, wrong answers lose <b className="text-red-600">0.25</b>, blanks lose nothing. You need <b className="text-[#1E63FF]">{PASS} points</b> to pass (our practice goal, not UP’s).</p><button className="mt-3 rounded-full bg-[#0F1E46] px-6 py-2 font-bold text-white" onClick={() => start("mock")}>Start timer</button></div>}
+              <h2 className={h2}>🃏 {subject} <span className="text-[#1E63FF]">flashcards</span></h2>
+              <div className="mb-2 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-[#1E63FF] transition-all" style={{ width: `${(((card % deck.length) + 1) / deck.length) * 100}%` }} /></div>
+              <button className={`min-h-56 w-full rounded-3xl p-8 font-display text-2xl font-extrabold shadow-lg ${flipped ? "bg-[#FFF8E1]" : "bg-[#0F1E46] text-white"}`} onClick={() => setFlipped(!flipped)}>{flipped ? current[2] : current[1]}<span className="mt-4 block text-xs font-medium opacity-70">{(card % deck.length) + 1} of {deck.length} · tap to flip</span></button>
+              <button className="mt-3 rounded-full bg-[#1E63FF] px-6 py-2 font-bold text-white" onClick={() => { setCard(card + 1); setFlipped(false); }}>Next card →</button>
+              <h2 className={h2}>📋 The real <span className="text-[#FFB800]">exam</span></h2>
+              <p className="mb-3 text-slate-600">Math, Science, Language Proficiency and Reading Comprehension, in English and Filipino.</p>
+              <div className="grid grid-cols-2 gap-3">{rules.map(([name, items, time]) => <div key={name} className={tile}><p className="text-sm font-semibold text-slate-500">{name}</p><p className="font-display text-3xl font-extrabold text-[#1E63FF]">{items}</p><p className="text-sm">items · {time}</p></div>)}</div>
+              <p className="mt-2 text-xs text-slate-500">Typical figures from test-taker accounts. UP does not publish them.</p>
+              <div className="mt-3 rounded-2xl bg-[#EFF4FF] p-5"><p className="font-bold">⚖️ Scoring</p><p className="text-sm">Commonly reported: right minus ¼ of wrong; blanks cost nothing. UP has not confirmed this here. Admission uses the University Predicted Grade, which also counts high school grades, so there is no official passing percentage.</p></div>
+              <h2 className={h2}>📚 Free <span className="text-[#1E63FF]">reviewers</span></h2>
+              <div className="grid gap-3 sm:grid-cols-2">{reviewers.map(([name, url]) => <a key={url} className={`${lift} font-semibold`} href={url} target="_blank" rel="noreferrer">{name} ↗</a>)}</div>
+            </>
+          )}
+        </main>
+        {rail}
+      </div>
+    </>
   );
 }
