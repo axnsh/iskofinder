@@ -1,3 +1,4 @@
+import Hero from "@/components/Hero";
 export const metadata = { title: "Guides | IskoFinder" };
 const guides = [
   ["Prepare your documents early", ["Get your PSA birth certificate and school records.", "Keep clear scans and several ID photos.", "Ask early for certificates that need a signature."]],
@@ -7,9 +8,11 @@ const guides = [
 
 export default function Guides() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-3xl font-black">Guides</h1>
-      {guides.map(([title, tips]) => <section key={title}><h2 className="h2">{title}</h2><ul className="list-disc pl-5">{tips.map((t) => <li key={t}>{t}</li>)}</ul></section>)}
-    </div>
+    <>
+      <Hero tag="Study smarter" title="Guides" sub="Get ready before the deadline" />
+      <div className="mx-auto grid max-w-7xl gap-5 px-6 py-10 md:grid-cols-3">
+        {guides.map(([title, tips], i) => <section key={title} className="card"><span className="text-4xl">{["🗂️", "🧠", "📅"][i]}</span><h2 className="h2 font-display">{title}</h2><ul className="list-disc space-y-2 pl-5 text-slate-600">{tips.map((t) => <li key={t}>{t}</li>)}</ul></section>)}
+      </div>
+    </>
   );
 }

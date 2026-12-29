@@ -1,4 +1,5 @@
 "use client";
+import Hero from "@/components/Hero";
 import { useState } from "react";
 import { db } from "@/lib/supabase";
 import type { Item } from "@/lib/items";
@@ -49,8 +50,9 @@ export default function Admin() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-3xl font-black">Admin</h1>
+    <>
+    <Hero tag="Owner only" title="Admin" sub="Update listings and review suggestions" />
+    <div className="mx-auto max-w-3xl px-6 py-10">
       {!items ? (
         <div className="mt-4 grid gap-2">
           <input className="field" type="email" aria-label="Email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -76,5 +78,6 @@ export default function Admin() {
       )}
       <p role="status" className="mt-3">{msg}</p>
     </div>
+    </>
   );
 }

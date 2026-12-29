@@ -1,9 +1,10 @@
-﻿import { notFound } from "next/navigation";
+import { notFound } from "next/navigation";
+import Hero from "@/components/Hero";
 import Calendar from "@/components/Calendar";
 import Report from "@/components/Report";
 import { getItems } from "@/lib/items";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 type Props = { params: Promise<{ id: string }> };
 const find = async (p: Props["params"]) => { const { id } = await p; return (await getItems()).items.find((i) => i.id === id); };
 export async function generateMetadata({ params }: Props) {
@@ -15,9 +16,9 @@ export default async function Page({ params }: Props) {
   const i = await find(params);
   if (!i) notFound();
   return (
-    <article className="mx-auto max-w-2xl px-4 py-8">
-      <h1 className="text-3xl font-black">{i.name}</h1>
-      <p>{i.org} · {i.region}</p>
+    <>
+    <Hero tag={i.kind === "exam" ? "Entrance exam" : "Scholarship"} title={i.name} sub={`${i.org} · ${i.region}`} />
+    <article className="card mx-auto my-10 max-w-3xl">
       <p className="my-4">{i.note}</p>
       {i.opens && <Calendar title={`${i.name} applications open`} date={i.opens} />}
       {i.closes && <Calendar title={`${i.name} deadline`} date={i.closes} />}
@@ -30,6 +31,6 @@ export default async function Page({ params }: Props) {
       {i.url && <a className="btn" href={i.url} target="_blank" rel="noreferrer">Official page</a>}
       <Report id={i.id} />
     </article>
+    </>
   );
 }
-

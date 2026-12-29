@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import Formula from "@/components/Formula";
 import { db } from "@/lib/supabase";
 import { cards, reviewers, subjects, type Subject } from "@/data/trainer";
 
@@ -213,7 +214,7 @@ export default function Trainer() {
               {intro && <div className="mt-4 rounded-2xl border-2 border-[#FFB800] bg-[#FFF8E1] p-5" role="alert"><p className="font-display text-xl font-extrabold">Before you start</p><p>100 items (25 per subject), 80 minutes. Right answers earn <b className="text-emerald-700">+1</b>, wrong answers lose <b className="text-red-600">0.25</b>, blanks lose nothing. You need <b className="text-[#1E63FF]">{PASS} points</b> to pass (our practice goal, not UP’s).</p><button className="mt-3 rounded-full bg-[#0F1E46] px-6 py-2 font-bold text-white" onClick={() => start("mock")}>Start timer</button></div>}
               <h2 className={h2}>🃏 {subject} <span className="text-[#1E63FF]">flashcards</span></h2>
               <div className="mb-2 h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-[#1E63FF] transition-all" style={{ width: `${(((card % deck.length) + 1) / deck.length) * 100}%` }} /></div>
-              <button className={`min-h-56 w-full rounded-3xl p-8 font-display text-2xl font-extrabold shadow-lg ${flipped ? "bg-[#FFF8E1]" : "bg-[#0F1E46] text-white"}`} onClick={() => setFlipped(!flipped)}>{flipped ? current[2] : current[1]}<span className="mt-4 block text-xs font-medium opacity-70">{(card % deck.length) + 1} of {deck.length} · tap to flip</span></button>
+              <button className={`min-h-56 w-full rounded-3xl p-8 font-display text-2xl font-extrabold shadow-lg ${flipped ? "bg-[#FFF8E1]" : "bg-[#0F1E46] text-white"}`} onClick={() => setFlipped(!flipped)}><Formula text={flipped ? current[2] : current[1]} /><span className="mt-4 block text-xs font-medium opacity-70">{(card % deck.length) + 1} of {deck.length} · tap to flip</span></button>
               <button className="mt-3 rounded-full bg-[#1E63FF] px-6 py-2 font-bold text-white" onClick={() => { setCard(card + 1); setFlipped(false); }}>Next card →</button>
               <h2 className={h2}>📋 The real <span className="text-[#FFB800]">exam</span></h2>
               <p className="mb-3 text-slate-600">Math, Science, Language Proficiency and Reading Comprehension, in English and Filipino.</p>
